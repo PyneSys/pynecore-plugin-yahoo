@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+package-dir = { "pynecore_yahoo" = "src/pynecore_yahoo" }
+packages.find = { where = ["src"] }
+
+[project]
+name = "pynesys-pynecore-yahoo"
+version = "0.1.0"
+description = "Unofficial Yahoo Finance stock bars, dividends and splits for PyneCore, no account needed"
+authors = [{ name = "PYNESYS LLC", email = "hello@pynesys.com" }]
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "Apache-2.0" }
+dependencies = ["pynesys-pynecore>=6.18.4"]
+
+[project.urls]
+"Homepage" = "https://pynecore.org"
+"Repository" = "https://github.com/PyneSys/pynecore-plugin-yahoo"
+"Documentation" = "https://pynecore.org/docs"
+"Issues" = "https://github.com/PyneSys/pynecore-plugin-yahoo/issues"
+
+# Social
+"X" = "https://x.com/pynesys"
+"Discord" = "https://discord.pynesys.io"
+
+[project.entry-points."pyne.plugin"]
+yahoo = "pynecore_yahoo:Yahoo"
