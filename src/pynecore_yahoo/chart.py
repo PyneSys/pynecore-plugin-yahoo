@@ -195,6 +195,26 @@ class Chart:
         return list((self._result.get('events') or {}).get(kind, {}).values())
 
 
+def read_url(url: str, source: str = 'Yahoo', timeout: float = TIMEOUT_S) -> bytes:
+    """
+    Download a page.
+
+    :param url: The address
+    :param source: Whose page it is, for the error
+    :param timeout: Seconds to wait for the server
+    :return: The answer's body
+    :raises HTTPError: If the server answers with an error
+    :raises YahooError: If the server cannot be reached
+    """
+    try:
+        with urlopen(Request(url, headers={'User-Agent': USER_AGENT}), timeout=timeout) as answer:
+            return answer.read()
+    except HTTPError:
+        raise
+    except (URLError, HTTPException, TimeoutError, ConnectionError) as e:
+        raise YahooError(f"{source} cannot be reached: {e}", retryable=True) from e
+
+
 def fetch_chart(symbol: str, interval: str, **params: str | int) -> Chart:
     """
     Ask the chart endpoint.
@@ -207,12 +227,9 @@ def fetch_chart(symbol: str, interval: str, **params: str | int) -> Chart:
     """
     url = f"{CHART_URL}{quote(symbol, safe='')}?{urlencode({'interval': interval, **params})}"
     try:
-        with urlopen(Request(url, headers={'User-Agent': USER_AGENT}), timeout=TIMEOUT_S) as answer:
-            payload = json.load(answer)
+        payload = json.loads(read_url(url))
     except HTTPError as e:
         raise _http_error(symbol, e.code, e.read()) from e
-    except (URLError, HTTPException, TimeoutError, ConnectionError) as e:
-        raise YahooError(f"Yahoo cannot be reached: {e}", retryable=True) from e
     except ValueError as e:
         raise YahooError(f"Yahoo's answer for {symbol} is not JSON", retryable=True) from e
     return Chart(symbol, interval, payload)

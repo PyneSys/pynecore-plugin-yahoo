@@ -49,6 +49,10 @@ def __test_a_symbol_gets_its_tradingview_name__(symbol, meta, expected):
     assert listing_of(Chart(symbol, '1d', answer(**meta))) == expected
 
 
+def __test_a_symbol_in_lower_case_gets_yahoo_s_spelling__():
+    assert listing_of(Chart('brk-b', '1d', answer(exchangeName='NYQ', symbol='BRK-B'))).ticker == 'BRK.B'
+
+
 def __test_only_stocks_and_funds_are_served__():
     with pytest.raises(YahooError, match='CRYPTOCURRENCY'):
         listing_of(Chart('BTC-USD', '1d', answer(instrumentType='CRYPTOCURRENCY')))

@@ -10,9 +10,11 @@ from pynecore.core.corporate_events import CorporateEvents
 from pynecore.core.plugin import ProviderPlugin, override
 from pynecore.core.plugin.events import CorporateEventsPlugin
 from pynecore.core.plugin.provider import canonical_timeframe
+from pynecore.core.plugin.symbols import NamedSymbol, SymbolSearchPlugin
 from pynecore.core.syminfo import SymInfo, SymInfoInterval, SymInfoSession
 
 from .chart import DAILY, Chart, YahooError, fetch_chart
+from .directory import search, us_symbols
 from .events import real_events
 from .symbols import US_EXCHANGES, listing_of
 
@@ -49,7 +51,7 @@ def _decimals(prices: Iterable[float]) -> int:
     return most
 
 
-class Yahoo(ProviderPlugin[None], CorporateEventsPlugin[None]):
+class Yahoo(ProviderPlugin[None], CorporateEventsPlugin[None], SymbolSearchPlugin[None]):
     """
     Unofficial Yahoo Finance plugin: stock and ETF bars, dividends and splits.
 
@@ -60,7 +62,8 @@ class Yahoo(ProviderPlugin[None], CorporateEventsPlugin[None]):
     - Bars: 1, 5, 15, 30, 60 minutes and 1D, regular trading hours. Daily bars go back to the
       1970s, hourly ones 2 years, 5 to 30 minutes 60 days, 1 minute 30 days.
     - Events: dividends (gross) and splits. No earnings reports and no net dividends.
-    - Symbols are Yahoo's own: AAPL, BRK-B, SAP.DE, 7203.T.
+    - Symbols are Yahoo's own: AAPL, BRK-B, SAP.DE, 7203.T. The US ones can be listed, all of
+      them can be searched.
     - History only, there is no live stream.
     """
 
@@ -95,11 +98,35 @@ class Yahoo(ProviderPlugin[None], CorporateEventsPlugin[None]):
 
     # --- symbols ------------------------------------------------------------
 
+    @classmethod
+    @override
+    def list_symbols(cls, config: None) -> list[NamedSymbol]:
+        """
+        The stocks and ETFs listed in the United States.
+
+        Yahoo itself has no list. :meth:`search_symbols` finds the other exchanges' stocks.
+
+        :param config: Unused, the plugin has no settings
+        :return: Yahoo's symbols with the company names, alphabetically
+        """
+        return us_symbols()
+
+    @classmethod
+    @override
+    def search_symbols(cls, text: str, config: None) -> list[NamedSymbol]:
+        """
+        Yahoo's own search, on every exchange.
+
+        :param text: A symbol or a part of a company's name
+        :param config: Unused, the plugin has no settings
+        :return: At most seven stocks and ETFs, Yahoo gives no more
+        """
+        return search(text)
+
     @override
     def get_list_of_symbols(self, *args, **kwargs) -> list[str]:
-        """Not available: Yahoo has no list of its symbols."""
-        raise NotImplementedError("Yahoo has no list of symbols. Look the symbol up at "
-                                  "finance.yahoo.com, e.g. AAPL, BRK-B or SAP.DE.")
+        """The symbols of :meth:`list_symbols`."""
+        return [symbol.id for symbol in us_symbols()]
 
     @override
     def update_symbol_info(self) -> SymInfo:

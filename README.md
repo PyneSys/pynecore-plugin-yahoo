@@ -37,6 +37,9 @@ under another name, for example because the bars come from a broker, give that n
 pyne data events yahoo:AAPL --ticker NASDAQ:AAPL
 ```
 
+Both commands open a searchable list when you leave the symbol out (`pyne data download yahoo`,
+`pyne data events yahoo`), so you can look a company up by name.
+
 There is nothing to configure.
 
 ## Symbols
@@ -47,8 +50,11 @@ what a Pine script expects (`NYSE:BRK.B`, `XETR:SAP`, `TSE:7203`). Another excha
 code. Malaysian stocks have a number at Yahoo (`1155.KL`) and a name at TradingView
 (`MYX:MAYBANK`), so they need `--ticker`.
 
-Only stocks and ETFs are served. Yahoo has no list of its symbols, so they cannot be listed here
-either.
+Only stocks and ETFs are served. Yahoo has no list of its symbols. The one you can browse here holds the
+13,000 or so stocks and ETFs listed in the United States, from the
+[symbol directory](https://www.nasdaqtrader.com/trader.aspx?id=symboldirdefs) Nasdaq publishes. The stocks of
+other exchanges are found as you type, by Yahoo's own search, which gives at most seven matches: type
+more of the name, or the symbol itself, when the one you need is not among them.
 
 ## Bars
 

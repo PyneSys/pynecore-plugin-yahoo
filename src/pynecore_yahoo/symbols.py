@@ -68,7 +68,8 @@ def listing_of(chart: Chart) -> Listing:
                          f"{chart.meta.get('instrumentType')}, which this plugin does not serve")
     code = chart.meta['exchangeName']
     prefix = EXCHANGES.get(code, code)
-    ticker = chart.symbol
+    # Yahoo takes the symbol in lower case too, and answers with its own spelling
+    ticker = chart.meta.get('symbol', chart.symbol)
     if code not in US_EXCHANGES:
         ticker = ticker.rsplit('.', 1)[0]
     ticker = ticker.replace('-', '_' if prefix in _UNDERSCORE_CLASSES else '.')
