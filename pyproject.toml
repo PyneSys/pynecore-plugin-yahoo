@@ -8,7 +8,7 @@ packages.find = { where = ["src"] }
 
 [project]
 name = "pynesys-pynecore-yahoo"
-version = "0.1.0"
+version = "0.1.1"
 description = "Unofficial Yahoo Finance stock bars, dividends and splits for PyneCore, no account needed"
 authors = [{ name = "PYNESYS LLC", email = "hello@pynesys.com" }]
 readme = "README.md"
